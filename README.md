@@ -2,7 +2,7 @@
 
 **Aprendizado de Máquina e Computação Natural** - Prof. Tiago Alves de Oliveira
 
-**Grupo:** Ádrian Henrique de Abreu Paiva e Heitor Francisco Costa Xavier
+**Grupo:** Ádrian Paiva e Heitor Costa
 
 | Parte | Tema | Estado |
 |---|---|---|
@@ -294,6 +294,5 @@ Tudo está em `src/optimization/config.py` (fixado antes dos experimentos finais
 ---
 
 ## Pendências antes da entrega (prazo: 07/12/2026)
-- [ ] Preencher os nomes do grupo.
 - [ ] Apresentar a base e a proposta da Parte 2 ao professor.
 - [ ] Parte 2, relatório de 6 a 10 páginas em PDF, repositório público e tag `v1.0-submissao`.
