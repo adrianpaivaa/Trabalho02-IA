@@ -1,0 +1,6 @@
+modelo,acuracia,precisao_macro,revocacao_macro,f1_macro,roc_auc_ovr_macro,erros_em_posicao_vizinha_%
+Árvore de Decisão,0.7047,0.7036,0.6988,0.6997,0.9257,98.2
+KNN,0.6789,0.6742,0.6732,0.6732,0.9187,94.7
+SVM,0.7595,0.7569,0.7561,0.7564,0.9307,98.5
+Random Forest,0.7419,0.7397,0.7385,0.739,0.9463,98.2
+AdaBoost,0.7258,0.7211,0.722,0.7214,0.9317,98.0

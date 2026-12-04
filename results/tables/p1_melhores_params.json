@@ -1,0 +1,25 @@
+{
+  "\u00c1rvore de Decis\u00e3o": {
+    "criterion": "entropy",
+    "max_depth": 8,
+    "min_samples_leaf": 50
+  },
+  "KNN": {
+    "n_neighbors": 41,
+    "weights": "distance"
+  },
+  "SVM": {
+    "C": 0.1,
+    "kernel": "linear"
+  },
+  "Random Forest": {
+    "max_depth": 12,
+    "min_samples_leaf": 10,
+    "n_estimators": 300
+  },
+  "AdaBoost": {
+    "estimator__max_depth": 3,
+    "learning_rate": 0.1,
+    "n_estimators": 200
+  }
+}

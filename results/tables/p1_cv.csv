@@ -1,0 +1,6 @@
+modelo,acuracia_media,acuracia_dp,precisao_macro_media,revocacao_macro_media,f1_macro_media,f1_macro_dp,melhores_params
+Árvore de Decisão,0.7022,0.0029,0.7126,0.7039,0.7053,0.0033,"{""criterion"": ""entropy"", ""max_depth"": 8, ""min_samples_leaf"": 50}"
+KNN,0.667,0.0144,0.6703,0.6698,0.6689,0.0126,"{""n_neighbors"": 41, ""weights"": ""distance""}"
+SVM,0.7601,0.0071,0.7643,0.7613,0.7618,0.006,"{""C"": 0.1, ""kernel"": ""linear""}"
+Random Forest,0.7376,0.0101,0.7416,0.7394,0.7397,0.0091,"{""max_depth"": 12, ""min_samples_leaf"": 10, ""n_estimators"": 300}"
+AdaBoost,0.7278,0.0148,0.7325,0.7303,0.7298,0.0161,"{""estimator__max_depth"": 3, ""learning_rate"": 0.1, ""n_estimators"": 200}"

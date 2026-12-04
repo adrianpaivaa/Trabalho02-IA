@@ -1,0 +1,42 @@
+# Dados
+
+## Base utilizada (Parte 1)
+
+- **Nome:** NBA Stats (1947-present) — "Regular Season Data from Basketball-Reference over 73+ Years".
+- **Autor / origem:** Sumitro Datta (`sumitrodatta`), Kaggle — <https://www.kaggle.com/datasets/sumitrodatta/nba-aba-baa-stats>. O autor coletou os dados do Basketball-Reference (raspagem das páginas do site).
+- **Licença / condições de uso:** CC0: Public Domain (conforme a página do Kaggle, consultada em 04/12/2026). Os dados originais são do Basketball-Reference, que tem termos de uso próprios; por isso os CSVs não são redistribuídos aqui, e o download é feito no Kaggle.
+- **Versão usada:** baixada em 16/11/2026 (arquivos datados de 01/11/2026). A base é atualizada mensalmente (a versão 58 saiu no início de dezembro); como o código só usa temporadas até 2026, versões novas devem mudar pouco ou nada, mas correções do autor podem alterar algumas linhas.
+- **Arquivos usados** (de um zip com 22 CSVs):
+
+  | Arquivo | Linhas | Conteúdo usado |
+  |---|---|---|
+  | `Player Per Game.csv` | 33.780 | médias por jogo por jogador-temporada, **posição (alvo)** |
+  | `Advanced.csv` | 33.780 | taxas avançadas (PER, % de rebotes/assistências/tocos, uso, WS, BPM...) |
+  | `Player Career Info.csv` | 5.467 | altura (`ht_in_in`, em polegadas) e peso (`wt`, em libras) por jogador; o código converte para **cm** (×2,54) e **kg** (×0,45359237) |
+
+- **Tarefa:** classificação multiclasse (5 classes) — prever a posição `pos` ∈ {PG, SG, SF, PF, C} de um jogador numa temporada.
+
+## Como obter
+
+1. Acesse a página do Kaggle acima (login gratuito) e clique em *Download*.
+2. Extraia `Player Per Game.csv`, `Advanced.csv` e `Player Career Info.csv` e coloque-os em `data/raw/`.
+
+## O que **não** é usado
+
+- `Player Play By Play.csv`: traz a porcentagem de minutos em cada posição (`pg_percent`, `sg_percent`...), o que **entrega o alvo** (vazamento de dados).
+- Demais arquivos (equipes, prêmios, draft...): fora do escopo.
+
+## Filtros aplicados (ver `src/supervised/preprocess.py`; o funil de linhas é impresso por `python -m src.supervised.eda`)
+
+| Decisão | Justificativa |
+|---|---|
+| Somente NBA, temporadas 1980–2026 | A posição só é preenchida de forma confiável a partir de 1980; ABA/BAA e eras antigas têm outro estilo de jogo. |
+| Uma linha por jogador-temporada | Jogadores trocados de time têm linhas por equipe e uma agregada (`2TM`, `3TM`...). Só a agregada é mantida. |
+| ≥ 20 jogos e ≥ 10 min/jogo | Médias de poucos jogos/minutos são instáveis e ruidosas. |
+| Temporada 2027 excluída | Está em andamento (mediana de 5 jogos por jogador). |
+
+## Atributos usados (43, todos numéricos)
+
+- **21 médias por jogo** (de `Player Per Game.csv`): idade, minutos, fração de jogos como titular, arremessos tentados e percentuais, rebotes, assistências, roubos, tocos, erros, faltas e pontos.
+- **20 estatísticas avançadas** (de `Advanced.csv`): taxas por posse ou minuto, como % de rebotes, % de assistências, % de tocos, uso da bola, PER, win shares e BPM.
+- **Altura e peso** (de `Player Career Info.csv`): características físicas do jogador, que não são desempenho.

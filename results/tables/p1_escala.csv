@@ -1,0 +1,5 @@
+modelo,escala,f1_macro_cv,f1_macro_teste,acuracia_teste
+KNN,com escala,0.6689,0.6732,0.6789
+KNN,sem escala,0.7374,0.7205,0.7246
+SVM (rbf),com escala,0.7494,0.7405,0.7439
+SVM (rbf),sem escala,0.7381,0.7316,0.7353
