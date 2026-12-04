@@ -40,3 +40,16 @@
 - **21 médias por jogo** (de `Player Per Game.csv`): idade, minutos, fração de jogos como titular, arremessos tentados e percentuais, rebotes, assistências, roubos, tocos, erros, faltas e pontos.
 - **20 estatísticas avançadas** (de `Advanced.csv`): taxas por posse ou minuto, como % de rebotes, % de assistências, % de tocos, uso da bola, PER, win shares e BPM.
 - **Altura e peso** (de `Player Career Info.csv`): características físicas do jogador, que não são desempenho.
+
+## Instâncias da Parte 2 (`data/instances/`)
+
+- **Origem:** sintéticas, geradas pelo próprio grupo com `python -m src.optimization.instances`
+  (`src/optimization/instances.py`). Não há dado de terceiros nem restrição de licença; os JSON são
+  versionados para garantir reprodutibilidade.
+- **Arquivos:** `tsptw_n10.json`, `tsptw_n50.json`, `tsptw_n100.json` (10, 50 e 100 cidades + depósito;
+  sementes 101, 202 e 303).
+- **Conteúdo de cada JSON:** `coords` (depósito na linha 0), janelas `e` e `l`, tempo de serviço `s`,
+  `mandatory` (1 = cidade obrigatória, janela rígida), `reference_route` (rota viável usada para gerar
+  as janelas), `seed` e `meta` (parâmetros do gerador).
+- **Unidades:** coordenadas, distâncias e tempos na mesma unidade (u.d.); velocidade 1.
+

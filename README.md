@@ -2,12 +2,12 @@
 
 **Aprendizado de Máquina e Computação Natural** - Prof. Tiago Alves de Oliveira
 
-**Grupo:** _(preencher: nomes dos integrantes)_
+**Grupo:** Ádrian Henrique de Abreu Paiva e Heitor Francisco Costa Xavier
 
 | Parte | Tema | Estado |
 |---|---|---|
 | 1 | Aprendizado supervisionado (DT, KNN, SVM, Random Forest, AdaBoost): posição de jogadores da NBA | código e resultados prontos; relatório a escrever |
-| 2 | Caixeiro Viajante (problema nº 1 da lista) com AG, Enxame (ACO) e CLONALG | não iniciada |
+| 2 | Caixeiro Viajante (problema nº 1 da lista) com AG, Enxame (ACO) e CLONALG | código e resultados prontos; relatório a escrever |
 
 ---
 
@@ -27,9 +27,14 @@ Todos os comandos partem da raiz do repositório; nenhum caminho absoluto é usa
 
 ```
 data/              README.md (origem, licença, download) e raw/ (CSVs, não versionados)
+data/instances/    instâncias da Parte 2 (tsptw_n10/n50/n100.json)
 src/supervised/    preprocess.py  eda.py  evaluate.py  arvore.py  train_models.py
+src/optimization/  problem.py  instances.py  operators.py  genetic.py  swarm.py  immune.py
+                   baselines.py  config.py  calibration.py  experiment.py  analysis.py
 results/           tables/ (CSVs/JSON) e figures/ (PNG/PDF) gerados pelos scripts
-tests/             test_preprocess.py
+                   (prefixo p1_ = Parte 1, p2_ = Parte 2); raw/ = execuções brutas da Parte 2
+reports/           parte2_texto_relatorio.md (rascunho do texto da Parte 2 para o relatório)
+tests/             test_preprocess.py (Parte 1)  test_problem.py  test_algorithms.py (Parte 2)
 ```
 
 ---
@@ -153,9 +158,140 @@ As regras refletem o senso comum do basquete: altura e rebotes definem o "garraf
 
 ---
 
-## Parte 2 - Caixeiro Viajante
+## Parte 2 - Caixeiro Viajante com janelas de tempo
 
-_A fazer: problema nº 1 da lista ("Caixeiro Viajante (TSP) para 10-100 cidades com restrições (janelas de tempo, cidades obrigatórias)"), com AG, ACO e CLONALG implementados do zero._
+### Problema escolhido
+
+**Problema 1 da lista oficial — "Caixeiro Viajante (TSP) para 10–100 cidades com restrições
+(janelas de tempo, cidades obrigatórias)".** Objetivo: minimizar distância/atrasos.
+
+Resolvido com três métodos implementados pelo grupo, sobre **as mesmas instâncias e o mesmo
+avaliador** (`src/optimization/problem.py`):
+
+| Método | Arquivo | Variante |
+|---|---|---|
+| Algoritmo Genético | `src/optimization/genetic.py` | torneio, Linear Order Crossover (LOX), mutação inversão/troca/inserção, elitismo |
+| Inteligência de Enxame | `src/optimization/swarm.py` | ACO (Elitist Ant System com limites de feromônio) |
+| Sistema Imunológico | `src/optimization/immune.py` | CLONALG (seleção clonal + hipermutação + metadinâmica) |
+
+Nenhuma biblioteca de meta-heurísticas é usada; apenas NumPy, SciPy (testes estatísticos),
+pandas e matplotlib.
+
+### Proposta técnica (resumo)
+
+- **Instâncias:** `tsptw_n10`, `tsptw_n50`, `tsptw_n100` (10, 50 e 100 cidades + depósito),
+  geradas por `src/optimization/instances.py` com sementes 101, 202 e 303 e salvas em
+  `data/instances/*.json`. Janelas geradas em torno de uma rota de referência, portanto toda
+  instância tem pelo menos uma solução viável conhecida. 25% das cidades são obrigatórias
+  (janela rígida). A largura das janelas (0,20) foi fixada num piloto, antes dos experimentos finais.
+- **Variáveis / representação:** permutação das cidades 1..n (a rota começa e termina no depósito).
+- **Objetivo (minimizar):** custo original `C = distância + atraso nas cidades de janela flexível`.
+- **Restrições:** (i) cada cidade exatamente uma vez; (ii) nenhuma cidade obrigatória visitada
+  após o fim da janela. A (i) é garantida pelos operadores; a (ii) é tratada por penalidade
+  `P = 1000·(nº de obrigatórias atrasadas) + 10·(atraso total nelas)`, igual para os três
+  métodos. Os algoritmos minimizam `F = C + P`; `C`, `P` e a viabilidade são sempre
+  reportados separadamente.
+- **Parada / orçamento comum:** 5.000, 25.000 e 50.000 avaliações da função objetivo por
+  execução (n = 10, 50, 100). Toda solução completa avaliada conta: população inicial,
+  filhos, formigas, clones e anticorpos novos.
+- **Execuções:** 10 por algoritmo e instância, sementes 0–9.
+- **Referências:** solução aleatória, vizinho mais próximo, menor prazo (EDD), rota de
+  referência do gerador e **ótimo exato por força bruta** em `tsptw_n10` (10! = 3.628.800 rotas).
+
+### Como executar
+
+```bash
+# (opcional) regerar as instâncias -- já estão versionadas em data/instances/
+python -m src.optimization.instances
+
+# testes do avaliador, das restrições e dos algoritmos (31 testes, ~15 s)
+python -m pytest -q tests/test_problem.py tests/test_algorithms.py
+
+# (opcional) calibração piloto dos hiperparâmetros (~3 min) -> results/tables/p2_calibracao.csv
+python -m src.optimization.calibration
+
+# experimento completo: 3 algoritmos x 3 instâncias x 10 sementes (~7 min)
+python -m src.optimization.experiment
+#   teste rápido: python -m src.optimization.experiment --quick
+#   subconjunto:  python -m src.optimization.experiment --instances tsptw_n50 --algorithms ACO --seeds 0 1
+
+# tabelas e figuras a partir de results/raw/
+python -m src.optimization.analysis
+```
+
+Resultados oficiais gerados num notebook Intel Core i5-13420H, Windows, Python 3.14.6, NumPy 2.5.5, SciPy 1.18.1, pandas 3.1.2 e matplotlib 3.11.2. Uma reexecução em Linux com Python 3.13 deu exatamente os mesmos valores nas 90 execuções (só os tempos mudam). O experimento completo leva cerca de 7 min nessa máquina (o ACO em n = 100 é o passo mais lento). `--quick` grava arquivos `*_quick` separados, que não devem ser versionados.
+
+### Interpretação do enunciado e adesão aos Apêndices A e B
+
+- **"Cidades obrigatórias":** no TSP todas as cidades já são visitadas, então "obrigatória" foi
+  modelada como cidade cuja janela de tempo **não pode** ser violada (janela rígida). Nas demais o
+  atraso é permitido, mas entra no custo ("minimizar distância/atrasos").
+- **Apêndice A, problema 1:** representação comum por permutação (adotada); ACO com probabilidades
+  de transição entre cidades (adotado); AG com operadores compatíveis com permutação (adotado: LOX e
+  mutações por inversão/troca/inserção); CLONALG com troca/inversão de segmentos (adotado, mais a
+  inserção). **Alteração:** o "reparo de janelas" sugerido para o CLONALG não foi implementado como
+  reparo determinístico, para não dar a um só método um mecanismo que os outros não têm; as
+  violações são tratadas pela mesma penalidade nos três, e a inserção na hipermutação permite
+  antecipar cidades atrasadas.
+- **Apêndice B:** (1) instâncias com entradas, tamanho, gerador, restrições e semente registrados em
+  `data/instances/*.json`; (2) interface `decode()` / `evaluate()` em `problem.py` (`evaluate()`
+  devolve objetivo e violações; não há `repair()` porque nenhum operador gera rota inválida);
+  (3) AG com cruzamento específico (LOX), ACO e CLONALG com hipermutação específica;
+  (4) testes de solução conhecida (instância de 3 cidades calculada à mão), solução inválida,
+  reexecução com semente registrada e checagem de restrições (`tests/`; "solução reparada" não se
+  aplica, pois não há reparo); (5) orçamento comum, 10 execuções, valor bruto, % de viabilidade,
+  custo computacional e convergência; (6) esta seção documenta as escolhas e alterações.
+
+### Sementes e parâmetros
+
+Tudo está em `src/optimization/config.py` (fixado antes dos experimentos finais):
+
+- Instâncias: sementes 101, 202, 303; meia-largura da janela = 0,20 × duração da rota de
+  referência; 25% de cidades obrigatórias.
+- Execuções: sementes 0–9. Calibração piloto: sementes 998 e 999 (não reutilizadas).
+- **AG:** população 50, torneio k = 5, LOX com pc = 0,9, mutação pm = 0,5, elitismo 2.
+- **ACO:** 20 formigas, α = 1, β = 3, ρ = 0,1, κ = 0, peso elitista 5, τ_min = 0,01·τ_max.
+- **CLONALG:** N = 50, n = 10 selecionados, β = 0,5, ρ = 3, até 5 mutações por clone,
+  d = 5 substituídos por geração.
+
+### Saídas
+
+| Arquivo | Conteúdo |
+|---|---|
+| `results/raw/p2_runs_<inst>.csv` | uma linha por execução (F, C, distância, atrasos, viabilidade, tempo, avaliações, rota) |
+| `results/raw/p2_curves_<inst>.csv` | melhor F e melhor custo viável ao longo das avaliações |
+| `results/raw/p2_log_experimento.txt` | ambiente (Python, NumPy, sistema) e uma linha por execução |
+| `results/tables/p2_resultados.md` | todas as tabelas do relatório |
+| `results/tables/p2_melhores_solucoes.csv` | melhor rota de cada algoritmo em cada instância (custo, viabilidade) |
+| `results/tables/p2_calibracao.csv` | calibração piloto dos hiperparâmetros |
+| `results/tables/p2_resumo_metaheuristicas.csv` | melhor, média, desvio, mediana, IQR, % viáveis, tempo |
+| `results/tables/p2_testes_estatisticos.csv` | Kruskal-Wallis + Mann-Whitney com correção de Holm |
+| `results/figures/p2_convergencia*.png` | curvas de convergência por avaliações |
+| `results/figures/p2_boxplot_final.png` | distribuição dos resultados finais |
+| `results/figures/p2_melhor_rota_<inst>.png` | melhor rota encontrada em cada instância |
+
+### Resultados (10 execuções por método; todas as soluções finais viáveis)
+
+| Instância | Método | Melhor C | Média ± desvio | Mediana | Tempo médio (s) |
+|---|---|---|---|---|---|
+| n = 10 | AG | 379,86 | 381,63 ± 3,72 | 379,86 | 0,28 |
+| n = 10 | ACO | 379,86 | 379,86 ± 0,00 | 379,86 | 0,14 |
+| n = 10 | CLONALG | 379,86 | 383,39 ± 4,56 | 379,86 | 0,14 |
+| n = 50 | AG | 761,82 | 855,42 ± 176,58 | 794,98 | 1,68 |
+| n = 50 | ACO | 831,45 | 842,29 ± 8,63 | 840,21 | 4,31 |
+| n = 50 | CLONALG | 729,89 | 787,79 ± 44,18 | 778,43 | 1,06 |
+| n = 100 | AG | 1.354,48 | 1.445,87 ± 88,90 | 1.420,36 | 4,35 |
+| n = 100 | ACO | 1.486,87 | 1.519,61 ± 24,59 | 1.513,44 | 33,34 |
+| n = 100 | CLONALG | 1.285,43 | 1.456,47 ± 89,48 | 1.468,35 | 3,16 |
+
+- Em n = 10 o ótimo exato (379,86) foi atingido em 10/10 execuções pelo ACO, 8/10 pelo AG e 6/10 pelo CLONALG.
+- Em n = 50 e n = 100, vizinho mais próximo e EDD não encontram solução viável; a rota de referência custa 1.146,9 e 2.287,3. As três meta-heurísticas a melhoram em 25% a 37% (média).
+- O ACO encontra uma solução viável em 3 a 4 avaliações e é o mais estável, mas estagna; AG e CLONALG precisam de ~1.700 (n = 50) e ~5.300 (n = 100) avaliações para a primeira solução viável, porém terminam com mediana melhor que a do ACO com o orçamento completo.
+- Kruskal-Wallis + Mann-Whitney/Holm: diferenças significativas só em CLONALG < ACO (n = 50) e AG < ACO (n = 100); AG e CLONALG não diferem.
+- Discussão completa e texto para o relatório: `reports/parte2_texto_relatorio.md`.
+
+
+---
 
 ## Pendências antes da entrega (prazo: 07/12/2026)
 - [ ] Preencher os nomes do grupo.
