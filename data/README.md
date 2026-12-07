@@ -4,8 +4,8 @@
 
 - **Nome:** NBA Stats (1947-present) — "Regular Season Data from Basketball-Reference over 73+ Years".
 - **Autor / origem:** Sumitro Datta (`sumitrodatta`), Kaggle — <https://www.kaggle.com/datasets/sumitrodatta/nba-aba-baa-stats>. O autor coletou os dados do Basketball-Reference (raspagem das páginas do site).
-- **Licença / condições de uso:** CC0: Public Domain (conforme a página do Kaggle, consultada em 04/12/2026). Os dados originais são do Basketball-Reference, que tem termos de uso próprios; por isso os CSVs não são redistribuídos aqui, e o download é feito no Kaggle.
-- **Versão usada:** baixada em 16/11/2026 (arquivos datados de 01/11/2026). A base é atualizada mensalmente (a versão 58 saiu no início de dezembro); como o código só usa temporadas até 2026, versões novas devem mudar pouco ou nada, mas correções do autor podem alterar algumas linhas.
+- **Licença / condições de uso:** CC0: Public Domain (conforme a página do Kaggle, consultada em 04/12/2026). Como a licença permite a redistribuição, os três arquivos usados estão incluídos em `data/raw/`. Os dados originais são do Basketball-Reference, que tem termos de uso próprios; o crédito à fonte fica registrado aqui.
+- **Versão usada:** baixada em 16/11/2026 (arquivos datados de 01/11/2026). A base é atualizada mensalmente no Kaggle (a versão 58 saiu no início de dezembro); os arquivos incluídos aqui garantem que os resultados sejam reproduzidos com exatamente a mesma versão.
 - **Arquivos usados** (de um zip com 22 CSVs):
 
   | Arquivo | Linhas | Conteúdo usado |
@@ -18,8 +18,7 @@
 
 ## Como obter
 
-1. Acesse a página do Kaggle acima (login gratuito) e clique em *Download*.
-2. Extraia `Player Per Game.csv`, `Advanced.csv` e `Player Career Info.csv` e coloque-os em `data/raw/`.
+Os arquivos já estão em `data/raw/`. Para usar uma versão mais nova da base, baixe-a na página do Kaggle acima (login gratuito, botão *Download*) e substitua `Player Per Game.csv`, `Advanced.csv` e `Player Career Info.csv` em `data/raw/`; os resultados podem mudar um pouco em relação aos do relatório.
 
 ## O que **não** é usado
 

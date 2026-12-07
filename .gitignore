@@ -2,7 +2,5 @@ __pycache__/
 *.pyc
 .venv/
 .pytest_cache/
-# A base bruta não é redistribuída: ver data/README.md para baixá-la.
-data/raw/*.csv
 # Saídas do modo de teste rápido da Parte 2 (--quick)
 results/raw/*_quick*
