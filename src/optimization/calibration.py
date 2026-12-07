@@ -1,13 +1,6 @@
-"""
-Calibração piloto (feita ANTES dos experimentos finais).
-
-Testa poucas configurações de cada algoritmo nas instâncias n50 e n100,
-com sementes de calibração (config.PILOT_SEEDS), diferentes das sementes
-dos experimentos finais, e com o mesmo orçamento. Serve para justificar
-os hiperparâmetros de config.py -- inclusive a troca do OX pelo LOX no AG.
+"""Calibração piloto dos parâmetros, com sementes próprias (config.PILOT_SEEDS).
 
 Uso: python -m src.optimization.calibration
-Saída: results/tables/p2_calibracao.csv
 """
 from __future__ import annotations
 

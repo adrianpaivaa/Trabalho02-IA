@@ -1,20 +1,6 @@
-"""
-Gerador reprodutível de instâncias TSPTW.
+"""Gera as instâncias TSPTW com janelas em torno de uma rota de referência (viável por construção).
 
-Procedimento (documentado no relatório):
-  1. Depósito no centro (50, 50); n cidades uniformes em [0,100]².
-  2. Tempo de serviço s_i ~ U{1..5}.
-  3. Rota de referência = vizinho mais próximo + n//5 inversões
-     aleatórias (para NÃO coincidir com a heurística de vizinho mais
-     próximo usada como baseline).
-  4. Simula a rota de referência sem janelas -> chegada a_i.
-  5. Janela de cada cidade: [a_i - w_i^-, a_i + w_i^+], com
-     w ~ U(0.5, 1.5) * WIDTH * T_ref (T_ref = duração da rota de referência).
-     Como e_i <= a_i <= l_i, a rota de referência é VIÁVEL por construção:
-     toda instância tem pelo menos uma solução viável conhecida.
-  6. MANDATORY_FRAC das cidades são sorteadas como obrigatórias (janela rígida).
-
-Uso:  python -m src.optimization.instances   (regera data/instances/*.json)
+Uso: python -m src.optimization.instances
 """
 from __future__ import annotations
 

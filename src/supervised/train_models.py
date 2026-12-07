@@ -1,14 +1,6 @@
-"""Parte 1: Árvore de Decisão, KNN, SVM, Random Forest e AdaBoost para prever a posição (5 classes).
+"""Parte 1: treina e avalia Árvore, KNN, SVM, Random Forest e AdaBoost com o mesmo protocolo.
 
-Protocolo comum (idêntico para os 5 modelos):
-  * Divisão treino/teste 75/25 estratificada por posição e AGRUPADA por jogador (sem jogador repetido).
-  * Seleção de hiperparâmetros: GridSearchCV com StratifiedGroupKFold(5) SOMENTE no treino,
-    métrica de seleção = F1 macro. O teste só é usado ao final.
-  * Pré-processamento dentro de Pipeline/ColumnTransformer (sem vazamento entre folds).
-  * Semente única: SEED = 42.
-
-Uso (a partir da raiz do repositório):
-    python -m src.supervised.train_models
+Uso: python -m src.supervised.train_models
 """
 from __future__ import annotations
 
@@ -38,8 +30,7 @@ from src.supervised.preprocess import FEATURES, ROOT, SEED, build_preprocessor, 
 TAB = ROOT / "results" / "tables"
 FIG = ROOT / "results" / "figures"
 SCORING = {"acc": "accuracy", "prec": "precision_macro", "rec": "recall_macro", "f1": "f1_macro"}
-# Hiperparâmetros cuja influência o enunciado pede para investigar; para cada valor, o resumo mostra o
-# melhor F1 macro da validação cruzada entre as demais combinações da grade.
+# Hiperparâmetros resumidos no terminal (melhor F1 da validação cruzada por valor)
 INVESTIGAR = {
     "Árvore de Decisão": [("max_depth",), ("criterion",)],
     "KNN": [("n_neighbors",), ("weights",)],

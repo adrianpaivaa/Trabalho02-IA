@@ -1,10 +1,4 @@
-"""
-Operadores sobre permutações, compartilhados pelo AG (mutação) e pelo
-CLONALG (hipermutação). Todos recebem e devolvem permutações válidas de
-1..n, portanto PRESERVAM a validade estrutural da rota (cada cidade
-aparece exatamente uma vez). A viabilidade das janelas de tempo é
-tratada pela função objetivo (penalidade), igual para todos os métodos.
-"""
+"""Operadores sobre permutações usados pelo AG e pelo CLONALG; todos mantêm a rota válida."""
 from __future__ import annotations
 
 import numpy as np
@@ -44,9 +38,7 @@ def random_mutation(route: np.ndarray, rng: np.random.Generator) -> np.ndarray:
 
 def order_crossover(p1: np.ndarray, p2: np.ndarray,
                     rng: np.random.Generator) -> np.ndarray:
-    """Order Crossover (OX): copia um segmento de p1 e completa com as
-    cidades restantes na ordem em que aparecem em p2 (a partir do fim do
-    segmento, circularmente). Sempre gera uma permutação válida."""
+    """Order Crossover (OX): copia um trecho de p1 e completa, circularmente, na ordem de p2."""
     n = len(p1)
     i, j = sorted(rng.choice(n, size=2, replace=False))
     child = np.empty_like(p1)
@@ -62,14 +54,7 @@ def order_crossover(p1: np.ndarray, p2: np.ndarray,
 
 def linear_order_crossover(p1: np.ndarray, p2: np.ndarray,
                            rng: np.random.Generator) -> np.ndarray:
-    """Linear Order Crossover (LOX; Falkenauer & Bouffouix, 1991).
-
-    Como o OX, copia o segmento [i..j] de p1, mas preenche as posições
-    restantes da ESQUERDA para a DIREITA na ordem de p2 (sem a volta
-    circular do OX). Assim as cidades tendem a manter a posição absoluta
-    (início/fim da rota) que tinham em p2 -- importante no TSPTW, em que
-    a posição determina o horário de chegada.
-    """
+    """Linear Order Crossover (LOX): como o OX, mas completa da esquerda para a direita, mantendo a posição das cidades."""
     n = len(p1)
     i, j = sorted(rng.choice(n, size=2, replace=False))
     child = np.empty_like(p1)

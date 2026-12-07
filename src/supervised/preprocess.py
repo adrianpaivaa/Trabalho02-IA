@@ -1,18 +1,6 @@
-"""Carga, limpeza e pré-processamento da base NBA/ABA/BAA Stats (Kaggle, sumitrodatta).
+"""Carga, filtros e pré-processamento da base NBA (Parte 1).
 
-Tarefa: prever a POSIÇÃO (PG, SG, SF, PF, C) de um jogador numa temporada a partir de
-estatísticas de desempenho (médias por jogo e avançadas) e de altura e peso.
-
-Decisões principais (justificadas no README/relatório):
-  * Período 1980-2026: a posição só é preenchida de forma confiável a partir de 1980 e a
-    temporada 2027 está em andamento (poucos jogos por jogador).
-  * Uma linha por jogador-temporada: quem foi trocado de time tem linhas por equipe e uma
-    linha agregada (2TM/3TM...). Mantemos só a agregada para não contar o jogador duas vezes.
-  * Filtro de ruído: >= 20 jogos e >= 10 minutos por jogo (médias de poucos jogos são instáveis).
-  * Divisão treino/teste e validação cruzada AGRUPADAS por jogador (player_id): o mesmo
-    jogador aparece em várias temporadas e não pode estar ao mesmo tempo no treino e no teste.
-  * "Player Play By Play" NÃO é usado: traz o % de minutos em cada posição (vazamento do alvo).
-  * Imputação, escalonamento e codificação ficam dentro de um Pipeline (ajustados só no treino).
+Divisão treino/teste e validação cruzada agrupadas por jogador, para evitar vazamento.
 """
 from __future__ import annotations
 
@@ -53,7 +41,7 @@ ADVANCED = [
 BODY = ["ht_cm", "wt_kg"]  # altura (cm) e peso (kg), convertidos de polegadas e libras em load_raw()
 IN_TO_CM, LB_TO_KG = 2.54, 0.45359237
 
-# Conjunto único de atributos: médias por jogo + estatísticas avançadas + altura e peso (43 atributos).
+# 43 atributos: médias por jogo, avançadas, altura e peso
 FEATURES = PER_GAME + ADVANCED + BODY
 
 
@@ -83,7 +71,7 @@ def load_raw() -> pd.DataFrame:
 
 
 def group_split(df: pd.DataFrame, n_splits: int = 4):
-    """Treino/teste (75/25) estratificado por posição e AGRUPADO por jogador."""
+    """Treino/teste (75/25) estratificado por posição e agrupado por jogador."""
     sgkf = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=SEED)
     tr, te = next(sgkf.split(df, df["pos"], groups=df["player_id"]))
     return df.iloc[tr].reset_index(drop=True), df.iloc[te].reset_index(drop=True)
@@ -95,12 +83,7 @@ def cv_splitter(n_splits: int = 5) -> StratifiedGroupKFold:
 
 
 def build_preprocessor(columns: list[str], scale: bool) -> ColumnTransformer:
-    """Imputação por mediana (+ indicador de ausência) e escalonamento opcional.
-
-    ``scale=True`` para KNN/SVM (sensíveis à distância/margem); ``False`` para árvores/ensembles.
-    Os percentuais de arremesso ficam NaN quando o jogador não tentou o tipo de arremesso;
-    o indicador de ausência preserva essa informação (ex.: pivôs que nunca arriscam de 3).
-    """
+    """Imputação pela mediana com indicador de ausência; padroniza se scale=True (KNN e SVM)."""
     steps = [("imp", SimpleImputer(strategy="median", add_indicator=True))]
     if scale:
         steps.append(("sc", StandardScaler()))

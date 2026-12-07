@@ -1,14 +1,4 @@
-"""
-Referências simples para contextualizar a qualidade das soluções
-(exigidas no enunciado, não substituem os três meta-heurísticos):
-
-  * random_route      : permutação aleatória
-  * nearest_neighbor  : construtiva gulosa por distância (ignora janelas)
-  * earliest_deadline : construtiva ordenando pelo fim da janela l_i
-  * brute_force       : ótimo exato por enumeração (só para n <= 10);
-                        usa uma implementação VETORIZADA e independente
-                        do avaliador escalar (serve para validá-lo).
-"""
+"""Referências simples: rota aleatória, vizinho mais próximo, menor prazo (EDD) e força bruta (n <= 10)."""
 from __future__ import annotations
 
 import itertools
@@ -40,10 +30,7 @@ def earliest_deadline(inst: TSPTWInstance) -> list[int]:
 
 
 def fitness_batch(inst: TSPTWInstance, routes: np.ndarray) -> np.ndarray:
-    """Avaliação vetorizada de várias rotas (k, n) -> fitness (k,).
-
-    Reimplementação independente da mesma fórmula de problem.evaluate.
-    """
+    """Avalia várias rotas de uma vez, (k, n) -> (k,); reimplementação independente de evaluate()."""
     k, n = routes.shape
     D, e, l, s, m = inst.D, inst.e, inst.l, inst.s, inst.mandatory
     t = np.zeros(k)

@@ -1,7 +1,6 @@
-"""Análise exploratória (EDA) da base NBA. Gera figuras em results/figures/ e imprime no terminal os números da análise.
+"""Análise exploratória da base NBA: figuras em results/figures/ e números no terminal.
 
-Uso (a partir da raiz do repositório):
-    python -m src.supervised.eda
+Uso: python -m src.supervised.eda
 """
 from __future__ import annotations
 
@@ -40,7 +39,7 @@ def main() -> None:
     df = load_raw()
     print("Funil de filtros:\n", funil(pd.read_csv(PER_GAME_CSV)).to_string(index=False))
 
-    # ---- Resumo: tamanho, duplicidades, divisão e (para a limitação de era) média de arremessos de 3 -----
+    # Resumo da base
     treino, teste = group_split(df)
     resumo = {
         "linhas_finais (jogador-temporada)": len(df),
@@ -56,7 +55,7 @@ def main() -> None:
     }
     print("\nResumo:\n", pd.Series(resumo).to_string())
 
-    # ---- Alvo ------------------------------------------------------------------------------------
+    # Alvo
     dist = df["pos"].value_counts().reindex(POSITIONS)
     print("\nDistribuição da posição (%):\n", (100 * dist / dist.sum()).round(2).to_string())
     fig, ax = plt.subplots(figsize=(5.5, 3.6))
@@ -68,7 +67,7 @@ def main() -> None:
     fig.savefig(FIG / "eda_alvo.png", dpi=150)
     plt.close(fig)
 
-    # ---- Ausentes e extremos ------------------------------------------------------------------------
+    # Ausentes e extremos
     aus = df[FEATURES].isna().mean().mul(100).round(2)
     print("\nAusentes (%):\n", aus[aus > 0].to_string())
 
@@ -78,7 +77,7 @@ def main() -> None:
     print("\nAtributos com mais de 5% de outliers (regra de 1,5 x IQR), em %:\n",
           out[out > 5].sort_values(ascending=False).to_string())
 
-    # ---- Como as posições se separam nos atributos mais informativos ----------------------------------
+    # Separação das posições
     mostrar = [("ht_cm", "Altura (cm)"), ("wt_kg", "Peso (kg)"), ("trb_per_game", "Rebotes por jogo"),
                ("ast_per_game", "Assistências por jogo"), ("blk_per_game", "Tocos por jogo"),
                ("x3pa_per_game", "Tentativas de 3 por jogo")]

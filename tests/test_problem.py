@@ -13,15 +13,7 @@ from src.optimization.problem import (PEN_CITY, PEN_TIME, BudgetExhausted,
 
 @pytest.fixture
 def tiny():
-    """Instância controlada de 3 cidades, calculável à mão.
-
-        3 (0,4) ---- 2 (3,4)
-        |            |
-        0 (0,0) ---- 1 (3,0)        (0 = depósito)
-
-    janelas: 1:[5,10] flexível | 2:[0,8] OBRIGATÓRIA | 3:[0,12] flexível
-    serviço: 1 unidade em cada cidade
-    """
+    """Instância de 3 cidades calculável à mão; depósito em (0,0) e cidade 2 obrigatória."""
     return TSPTWInstance(
         name="tiny", coords=[[0, 0], [3, 0], [3, 4], [0, 4]],
         e=[0, 5, 0, 0], l=[1e9, 10, 8, 12], s=[0, 1, 1, 1],
@@ -29,7 +21,7 @@ def tiny():
 
 
 def test_hand_computed_infeasible(tiny):
-    # rota 1-2-3: espera em 1 até t=5; chega em 2 em t=10 (atraso 2, OBRIGATÓRIA);
+    # rota 1-2-3: espera em 1 até t=5; chega em 2 em t=10 (atraso 2, obrigatória);
     # chega em 3 em t=14 (atraso 2, flexível); volta em t=19.
     ev = evaluate(tiny, [1, 2, 3])
     assert ev.valid_permutation

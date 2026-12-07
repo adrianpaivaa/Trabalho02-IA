@@ -1,11 +1,6 @@
-"""
-Configuração experimental da Parte 2, fixada ANTES de rodar os experimentos
-(instâncias, orçamentos, sementes e hiperparâmetros).
-"""
+"""Configuração da Parte 2: instâncias, orçamentos, sementes e hiperparâmetros."""
 
-# Instâncias (geradas por instances.py a partir destas sementes)
-# width = meia-largura média da janela como fração da duração da rota de
-# referência; mandatory_frac = fração de cidades com janela rígida.
+# width: meia-largura da janela; mandatory_frac: fração de cidades obrigatórias
 WINDOW_WIDTH = 0.20
 MANDATORY_FRAC = 0.25
 INSTANCES = [
@@ -14,18 +9,16 @@ INSTANCES = [
     {"name": "tsptw_n100", "n": 100, "seed": 303},
 ]
 
-# Sementes usadas SOMENTE na calibração piloto (calibration.py),
-# diferentes das sementes dos experimentos finais.
+# Sementes usadas só na calibração piloto
 PILOT_SEEDS = [998, 999]
 
-# Orçamento comum de avaliações da função objetivo POR EXECUÇÃO
+# Orçamento comum de avaliações da função objetivo por execução
 BUDGET = {"tsptw_n10": 5_000, "tsptw_n50": 25_000, "tsptw_n100": 50_000}
 
 # 10 execuções independentes por algoritmo e instância
 SEEDS = list(range(10))
 
-# Hiperparâmetros (iguais para todas as instâncias)
-# (valores escolhidos na calibração piloto -- ver calibration.py)
+# Hiperparâmetros (escolhidos na calibração piloto)
 GA_PARAMS = {
     "pop_size": 50,
     "tournament_k": 5,

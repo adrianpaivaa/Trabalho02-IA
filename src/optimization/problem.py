@@ -1,39 +1,8 @@
-"""
-Problema 1 da lista oficial: Caixeiro Viajante (TSP) com restrições
-(janelas de tempo e cidades obrigatórias)  -->  TSPTW.
+"""Definição do TSPTW (problema 1): instância, avaliador único e contador de avaliações.
 
-Este módulo contém a definição ÚNICA do problema, usada pelos três
-meta-heurísticos (AG, ACO e CLONALG):
-
-  * TSPTWInstance  : dados de uma instância (coordenadas, janelas, ...)
-  * decode()       : converte o candidato interno de qualquer método na
-                     solução comparável (lista de cidades); como os três
-                     métodos já usam permutações, é a identidade + checagem
-  * evaluate()     : avaliador único -> distância, atrasos, violações,
-                     custo original, penalidade, fitness e viabilidade
-  * Evaluator      : "embrulha" o avaliador, conta avaliações da função
-                     objetivo (orçamento comum) e registra a convergência
-
-Formulação
-----------
-Cidades 1..n e um depósito 0. Uma solução é uma permutação das cidades
-1..n; a rota sai do depósito no tempo 0, visita as cidades nessa ordem e
-volta ao depósito. Tempo de viagem = distância euclidiana (velocidade 1).
-
-  chegada_i  = saida_anterior + d(anterior, i)
-  inicio_i   = max(chegada_i, e_i)          (chegar cedo -> esperar)
-  atraso_i   = max(0, inicio_i - l_i)       (chegar tarde -> atraso)
-  saida_i    = inicio_i + s_i               (s_i = tempo de serviço)
-
-Cidades obrigatórias (conjunto M) têm janela RÍGIDA: atraso > 0 nelas
-torna a solução INVIÁVEL. Nas demais a janela é flexível: o atraso entra
-no custo.
-
-  custo original  C(x) = distância(x) + LAMBDA_SOFT * sum_{i not in M} atraso_i
-  penalidade      P(x) = PEN_CITY * #{i in M : atraso_i > 0}
-                         + PEN_TIME * sum_{i in M} atraso_i
-  fitness         F(x) = C(x) + P(x)                       (minimizar)
-  viável          <=> x é permutação de 1..n  e  P(x) = 0
+C = distância + LAMBDA_SOFT * atraso nas cidades comuns
+P = PEN_CITY * (obrigatórias atrasadas) + PEN_TIME * atraso nas obrigatórias
+F = C + P (minimizar); a solução é viável quando P = 0.
 """
 from __future__ import annotations
 
@@ -81,7 +50,7 @@ class TSPTWInstance:
         """Número de cidades (sem contar o depósito)."""
         return len(self.coords) - 1
 
-    # ------------------------------------------------------------ E/S JSON
+    # Leitura e escrita em JSON
     def to_json(self, path: str | Path) -> None:
         data = {
             "name": self.name, "seed": self.seed,
@@ -111,7 +80,7 @@ class Evaluation:
     n_late_soft: int
     n_late_hard: int
     return_time: float
-    cost: float          # custo ORIGINAL (distância + atraso flexível)
+    cost: float          # custo original (distância + atraso flexível)
     penalty: float       # penalidade por violar janelas rígidas
     fitness: float       # cost + penalty  (o que os algoritmos minimizam)
     feasible: bool
@@ -139,14 +108,7 @@ def check_permutation(inst: TSPTWInstance, route) -> list[str]:
 
 
 def decode(candidate) -> list[int]:
-    """Interface decode(candidate) do Apêndice B.
-
-    AG, ACO e CLONALG representam internamente a solução como permutação
-    (vetor NumPy) das cidades 1..n, então a decodificação é direta: vira uma
-    lista de inteiros. A validade estrutural é verificada em evaluate().
-    Não há repair(): os operadores nunca produzem permutações inválidas e a
-    violação de janela rígida é tratada por penalidade (igual nos 3 métodos).
-    """
+    """Converte o candidato (permutação) em lista de cidades; não há repair, pois nenhum operador gera rota inválida."""
     return [int(c) for c in candidate]
 
 
@@ -202,12 +164,7 @@ class BudgetExhausted(Exception):
 
 
 class Evaluator:
-    """Conta avaliações da função objetivo e registra a convergência.
-
-    TODA avaliação de solução completa feita por qualquer algoritmo
-    (população inicial, filhos, formigas, clones, novos anticorpos)
-    passa por aqui e consome 1 unidade do orçamento.
-    """
+    """Conta as avaliações (orçamento comum aos três métodos) e registra a convergência."""
 
     def __init__(self, inst: TSPTWInstance, budget: int):
         self.inst = inst
@@ -218,7 +175,7 @@ class Evaluator:
         self.best_eval: Evaluation | None = None
         # melhor fitness após cada avaliação (curva de convergência)
         self.history = np.full(self.budget, np.inf)
-        # melhor custo VIÁVEL após cada avaliação (nan = ainda não achou)
+        # melhor custo viável após cada avaliação (nan = ainda não achou)
         self.history_feasible = np.full(self.budget, np.nan)
         self._best_feasible_cost = np.nan
         self.first_feasible_at: int | None = None

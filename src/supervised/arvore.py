@@ -1,10 +1,4 @@
-"""Figuras da Árvore de Decisão: versão simplificada (legível, profundidade 3) e versão completa (PDF).
-
-A árvore escolhida pela busca de hiperparâmetros (profundidade 8, 122 folhas) é o modelo da tabela de
-resultados. Por ser grande demais para ler, a figura do relatório é uma árvore SEPARADA de profundidade 3
-(8 folhas), treinada com o mesmo pré-processamento, que mostra o raciocínio geral. A figura informa o
-quanto ela perde em relação à árvore completa.
-"""
+"""Figuras da Árvore de Decisão: versão simplificada (profundidade 3) e versão completa (PDF)."""
 from __future__ import annotations
 
 import matplotlib
@@ -38,7 +32,7 @@ def _pergunta(feature: str, limiar: float) -> str:
 
 def _contagens(t, no: int) -> np.ndarray:
     v = t.value[no][0]
-    return v * t.n_node_samples[no] if v.sum() <= 1.0001 else v  # versões do sklearn guardam contagens ou proporções
+    return v * t.n_node_samples[no] if v.sum() <= 1.0001 else v  # contagens ou proporções, conforme a versão
 
 
 def arvore_simplificada(X_tr, y_tr, g_tr, X_te, y_te, cv, f1_teste_completa: float, path) -> dict:
@@ -109,7 +103,7 @@ def arvore_simplificada(X_tr, y_tr, g_tr, X_te, y_te, cv, f1_teste_completa: flo
 
 
 def arvore_completa(tree: Pipeline, path) -> None:
-    """Desenha a árvore selecionada INTEIRA (todos os níveis) em PDF vetorial, para dar zoom."""
+    """Desenha a árvore selecionada inteira (todos os níveis) em PDF vetorial, para dar zoom."""
     clf = tree.named_steps["clf"]
     nomes = [n.replace("num__", "") for n in tree.named_steps["prep"].get_feature_names_out()]
     fig, ax = plt.subplots(figsize=(max(24.0, 0.6 * clf.get_n_leaves()), 3.4 * clf.get_depth()))

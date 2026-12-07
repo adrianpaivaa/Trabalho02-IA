@@ -1,27 +1,6 @@
-"""
-Sistema Imunológico Artificial: CLONALG (seleção clonal, de Castro &
-Von Zuben, 2002), implementação própria para o TSPTW.
+"""CLONALG para o TSPTW: clonagem pela afinidade, hipermutação e troca dos piores anticorpos.
 
-  Anticorpo      : permutação das cidades 1..n (mesma codificação do AG)
-  Afinidade      : aff(x) = 1 / (1 + F(x))  (transformação monotônica do
-                   custo; os resultados são reportados na escala de F)
-  Seleção        : os n_select anticorpos de maior afinidade
-  Clonagem       : o anticorpo de posto i gera Nc_i = round(beta * N / i)
-                   clones (os melhores geram mais clones)
-  Hipermutação   : nº de operações por clone = max(1, round(M * exp(-rho * a)))
-                   a = afinidade normalizada por posto entre os selecionados
-                   (1 = melhor, 0 = pior selecionado). Melhores mudam pouco,
-                   piores mudam muito. Operações: inversão de segmento, troca
-                   ou inserção (todas preservam a permutação válida).
-  Atualização    : população + clones -> ficam os N melhores
-  Diversidade    : os d piores são trocados por anticorpos aleatórios novos
-  Parada         : orçamento de avaliações esgotado
-  Custo          : cada clone e cada anticorpo novo avaliado = 1 avaliação.
-
-Restrições: a hipermutação nunca quebra a permutação (cada cidade 1 vez).
-Violações de janela rígida são penalizadas em F (igual aos outros métodos),
-então a seleção clonal empurra a população para soluções viáveis; a
-inserção, em particular, permite antecipar uma cidade atrasada.
+Afinidade = 1 / (1 + F); clones dos anticorpos piores sofrem mais mutações.
 """
 from __future__ import annotations
 

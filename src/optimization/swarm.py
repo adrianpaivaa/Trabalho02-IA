@@ -1,29 +1,6 @@
-"""
-Inteligência de Enxame: Otimização por Colônia de Formigas (ACO),
-implementação própria, variante Elitist Ant System com limites de
-feromônio (estilo MAX-MIN) para o TSPTW.
+"""ACO (Elitist Ant System com limites de feromônio) para o TSPTW.
 
-Por que ACO (e não PSO)? A solução é uma ROTA. O ACO constrói a rota
-cidade a cidade, escolhendo só entre cidades ainda não visitadas, então
-toda formiga gera uma permutação válida por construção; não é preciso
-"arredondar" posições contínuas como num PSO discreto.
-
-Espaço de construção : grafo completo dirigido (depósito 0 + cidades)
-Feromônio            : tau[i, j] na aresta i -> j (dirigido: o tempo faz
-                       a ordem importar)
-Heurística (dinâmica): eta_j = 1 / (eps + tempo_ate_j + kappa * folga_j)
-                         tempo_ate_j = max(t + d(i,j), e_j) - t   (viagem + espera)
-                         folga_j     = max(0, l_j - inicio_j)       (quanto falta
-                                       para a janela de j fechar)
-                       -> prefere cidades próximas (incluindo a espera) e,
-                          com kappa > 0, cidades cuja janela está para fechar.
-                       Na calibração kappa = 0 foi melhor; o termo de tempo
-                       (viagem + espera até e_j) já considera as janelas.
-Transição            : p(i->j) = tau_ij^alpha * eta_j^beta / soma (j não visitado)
-Atualização          : evaporação tau <- (1-rho) tau; cada formiga deposita
-                       1/F(rota); a melhor rota global deposita elite_weight/F*;
-                       tau limitado em [tau_min, tau_max], tau_max = 1/(rho F*).
-Custo                : cada formiga que completa uma rota = 1 avaliação.
+Heurística: inverso do tempo até atender a cidade (viagem + espera).
 """
 from __future__ import annotations
 
@@ -74,8 +51,7 @@ def run_aco(evaluator: Evaluator, rng: np.random.Generator, *, n_ants: int,
             elite_weight: float, tau_min_ratio: float) -> dict:
     inst = evaluator.inst
     n = inst.n
-    # feromônio inicial ~ 1/(rho * L), L estimado por n * distância média
-    # (estimativa que não consome avaliações da função objetivo)
+    # feromônio inicial estimado sem gastar avaliações
     mean_d = inst.D[inst.D > 0].mean()
     tau0 = 1.0 / (rho * n * mean_d)
     tau = np.full((n + 1, n + 1), tau0)

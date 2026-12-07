@@ -1,18 +1,6 @@
-"""
-Executa o protocolo experimental da Parte 2:
-3 algoritmos x 3 instâncias x 10 sementes, com o MESMO orçamento de
-avaliações da função objetivo por instância.
+"""Experimento da Parte 2: 3 algoritmos x 3 instâncias x 10 sementes, com o mesmo orçamento.
 
-Uso (a partir da raiz do repositório):
-    python -m src.optimization.experiment                 # tudo
-    python -m src.optimization.experiment --instances tsptw_n10 --seeds 0 1
-    python -m src.optimization.experiment --quick         # teste rápido (orçamento/10)
-
-Saídas:
-    results/raw/p2_runs_<instancia>.csv     uma linha por execução
-    results/raw/p2_curves_<instancia>.csv   curvas de convergência amostradas
-    results/raw/p2_baselines_<instancia>.csv
-    results/raw/p2_log_experimento.txt   ambiente + uma linha por execução
+Uso: python -m src.optimization.experiment [--instances ...] [--algorithms ...] [--seeds ...] [--quick]
 """
 from __future__ import annotations
 

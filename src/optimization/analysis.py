@@ -1,8 +1,6 @@
-"""
-Gera as tabelas e figuras da Parte 2 a partir de results/raw/.
+"""Gera as tabelas e figuras da Parte 2 a partir de results/raw/.
 
 Uso: python -m src.optimization.analysis
-Saídas: results/tables/*.csv|*.md  e  results/figures/*.png
 """
 from __future__ import annotations
 

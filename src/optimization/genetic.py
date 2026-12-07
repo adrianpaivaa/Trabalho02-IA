@@ -1,18 +1,4 @@
-"""
-Algoritmo Genético (implementação própria) para o TSPTW.
-
-  Codificação  : permutação das cidades 1..n
-  Inicialização: pop_size permutações aleatórias
-  Fitness      : F(x) do avaliador comum (minimizar)
-  Seleção      : torneio de tamanho k
-  Cruzamento   : Linear Order Crossover (LOX) -- ou OX -- prob. crossover_rate.
-                 Na calibração o LOX foi muito melhor que o OX: o OX "gira"
-                 a ordem de p2 e desloca as cidades no tempo; o LOX preserva
-                 a posição absoluta, que define o horário de chegada.
-  Mutação      : inversão / troca / inserção (sorteada), prob. mutation_rate
-  Substituição : geracional com elitismo (os `elitism` melhores passam direto)
-  Parada       : orçamento de avaliações da função objetivo esgotado
-"""
+"""Algoritmo Genético para o TSPTW: torneio, cruzamento LOX (ou OX), mutação e elitismo."""
 from __future__ import annotations
 
 import numpy as np
